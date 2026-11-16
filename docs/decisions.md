@@ -13,17 +13,17 @@ Everything below replaces that original design.
 
 ## How the sample is built
 
-**Start from the free agency class, not a hand-picked list.** The pool starts with players whose contract's final year falls in the 2025 or 2026 free agency class.
+**Start from the free agency class, not a hand-picked list.** The pool is built from players whose contract's final year falls in the 2020 through 2026 free agency classes (a contract's free agency class is the year after its final season ends — a deal that ended after the 2019-20 season puts that player in the 2020 class).
 
-**Target sample size: 35+ players.** If the 2025 and 2026 classes don't produce at least 35 qualifying players after the filters below, go back one additional free agency class at a time (2024, then 2023, and so on) until the sample reaches 35 or more. This caps the sample from getting too large (no need to pull in every free agency class in NBA history) while keeping it big enough to say something real.
+**Target sample size: 35+ players.** This window (seven free agency classes) was chosen to keep the sample from being too small (not enough to say anything real) or too large (no need to pull in every free agency class in NBA history). In practice, a large share of real candidates fail one of the rules below on close inspection, so reaching 35 verified players is taking several research passes — this is expected, not a sign the rules are too strict.
 
 **A contract qualifies if:**
 - It's 2 or more years long.
 - It is **not the player's first contract** — this excludes any first deal, not only ones on the rookie scale, since second-round picks and undrafted players sign non-rookie first deals with the same under-market dynamics a rookie-scale deal has.
-- It was **not extended before reaching its final year**. If a player already signed an extension before their walk year, that season wasn't actually played under free-agency pressure, so it doesn't count as a real contract year.
-- Player options and team options on the final year are both fine to include.
+- It was **not extended before reaching its final year**. If a player already signed an extension before their walk year, that season wasn't actually played under free-agency pressure, so it doesn't count as a real contract year. This has to be checked against the actual transaction log, not a contract summary — a summary can state the wrong free-agency year if a player opted out of a deal early (found on Khris Middleton: summary said 2024, the transaction log showed he opted out and hit free agency in 2023).
+- Player options and team options on the final year are both fine to include, *as long as the contracted final season actually happened*. An exercised option year that the player was then waived out of before that season ever started does not count — see the exclusion rule below, which covers this case too.
 
-**A contract is excluded entirely if the player was waived or bought out before that season ended.** A cut-short season doesn't represent a completed contract year and would distort the comparison.
+**A contract is excluded entirely if the player was waived or bought out before that contracted final season either finished or started.** This covers two distinct cases found during research: a player cut *mid-season* (season started but didn't finish), and a player cut *between* seasons — an option year was exercised, but the player was waived in the following off-season before that season ever began (e.g. Taj Gibson's 2019 Knicks deal: option exercised, then waived in November 2020 mid-season after all; Garrett Temple's 2021 deal: waived in the off-season before the option year started). Neither produces a completed, real contract year, so both are excluded.
 
 **Every season used — the contract year and every baseline season it's compared against — needs 50 or more games played.** This keeps an injury-shortened or otherwise tiny-sample season from skewing either side of the comparison.
 
