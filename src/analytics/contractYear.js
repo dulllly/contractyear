@@ -43,10 +43,11 @@ export function getContractYearForSeason(espnId, seasonYear) {
 }
 
 /**
- * Computes a player's career baseline averages from a list of seasons.
- * Callers typically pass only the non-contract-year seasons (see
- * `computeContractYearDelta`) so the baseline represents "typical"
- * performance to compare contract years against.
+ * Computes average stats across a list of seasons. Used both as a simple
+ * whole-career reference line in the UI (`CareerStatsChart`) and as the
+ * building block for the bias-corrected baseline in `computeContractYearDelta`
+ * below - in that second use, callers only ever pass seasons from strictly
+ * before the season being measured, within the same contract.
  *
  * @param {Array<{points: number, rebounds: number, assists: number, trueShootingPct: number}>} seasons
  *   - The seasons to average.
@@ -63,43 +64,60 @@ export function computeCareerBaseline(seasons) {
   };
 }
 
+const MIN_GAMES_PLAYED = 50;
+
 /**
- * Compares every season in a player's history against their non-contract-year
- * baseline, producing a per-season delta. This is the core building block
- * for measuring the contract-year effect for a single player.
+ * Compares seasons against a bias-corrected baseline, per docs/decisions.md:
+ * a season's baseline is the average of that SAME contract's strictly-prior
+ * seasons only - never a later season, and never a season from a different
+ * contract. `src/data/contracts.js` already stores only verified, qualifying
+ * contracts, so every contract here is in scope for the analysis; a season
+ * is skipped entirely (no delta produced) if it falls outside every stored
+ * contract, if it or any season in its baseline had fewer than
+ * `MIN_GAMES_PLAYED` games, or if it's the first actually-played season of
+ * its contract (no prior season exists yet to build a baseline from).
  *
- * @param {Array<{year: number, points: number, rebounds: number, assists: number, trueShootingPct: number}>} seasons
- *   - The player's full season-by-season stat history.
+ * @param {Array<{year: number, points: number, rebounds: number, assists: number, trueShootingPct: number, gamesPlayed: number}>} seasons
+ *   - The player's season-by-season stat history (already collapsed to one
+ *   row per year by the caller).
  * @param {string} espnId - The player's ESPN athlete id, used to look up
- *   contract years from `src/data/contracts.js`.
+ *   contracts from `src/data/contracts.js`.
  * @returns {Array<{year: number, team: string|null, pointsDelta: number, reboundsDelta: number, assistsDelta: number, tsDelta: number, isContractYear: boolean}>}
- *   One entry per season, with each stat delta expressed as
- *   `season stat - baseline stat`, and `isContractYear` true for seasons
- *   that are the final year of a contract.
+ *   One entry per season that has a valid bias-corrected baseline, with each
+ *   stat delta expressed as `season stat - baseline stat`, and
+ *   `isContractYear` true only for the season that is the contract's final,
+ *   qualifying year.
  */
 export function computeContractYearDelta(seasons, espnId) {
-  const list = seasons ?? [];
+  const list = (seasons ?? []).filter((season) => (season.gamesPlayed ?? 0) >= MIN_GAMES_PLAYED);
   const player = findPlayer(espnId);
+  if (!player) return [];
 
-  const nonContractSeasons = list.filter(
-    (season) => getContractYearForSeason(espnId, season.year) === 0
-  );
-  const baseline = computeCareerBaseline(nonContractSeasons);
+  const results = [];
 
-  return list.map((season) => {
-    const status = getContractYearForSeason(espnId, season.year);
-    const contract = findContractForYear(player, season.year);
+  for (const contract of player.contracts) {
+    const contractSeasons = list
+      .filter((season) => season.year >= contract.startYear && season.year <= contract.endYear)
+      .sort((a, b) => a.year - b.year);
 
-    return {
-      year: season.year,
-      team: contract?.team ?? null,
-      pointsDelta: season.points - baseline.avgPoints,
-      reboundsDelta: season.rebounds - baseline.avgRebounds,
-      assistsDelta: season.assists - baseline.avgAssists,
-      tsDelta: season.trueShootingPct - baseline.avgTrueShootingPct,
-      isContractYear: status === 1,
-    };
-  });
+    for (let i = 1; i < contractSeasons.length; i += 1) {
+      const priorSeasons = contractSeasons.slice(0, i);
+      const season = contractSeasons[i];
+      const baseline = computeCareerBaseline(priorSeasons);
+
+      results.push({
+        year: season.year,
+        team: contract.team,
+        pointsDelta: season.points - baseline.avgPoints,
+        reboundsDelta: season.rebounds - baseline.avgRebounds,
+        assistsDelta: season.assists - baseline.avgAssists,
+        tsDelta: season.trueShootingPct - baseline.avgTrueShootingPct,
+        isContractYear: season.year === contract.endYear,
+      });
+    }
+  }
+
+  return results;
 }
 
 /**

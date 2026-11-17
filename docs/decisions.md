@@ -33,6 +33,12 @@ Once 35 verified entries were reached, converting the raw research data into the
 
 Also: only the verified qualifying contract(s) are stored per player, not a player's full contract history. The earlier "contract before" data collected during research isn't used by any of the math (the baseline only ever looks at seasons within the *same* contract as the walk year) and wasn't independently verified the way the qualifying contract was, so keeping it around risked shipping unverified dates for no actual benefit.
 
+## Wiring the fix into the live app
+
+`src/analytics/contractYear.js` now implements the corrected baseline directly: for each stored (already-verified) contract, every season gets compared only to that contract's strictly-earlier seasons, and both the season being measured and every season in its baseline must have 50+ games played or they're dropped from the analysis entirely. This replaced the original look-ahead-biased version, which averaged a player's *entire* non-contract-year career (including seasons after the one being measured) into a single baseline. Verified live against the real ESPN data: several players (Bobby Portis, Marc Gasol, Otto Porter Jr., Evan Fournier, one of Khris Middleton's two contract years) now correctly drop out of the Leaderboard and Correlation pages because their qualifying season fell just short of 50 games — confirmed by checking ESPN's actual `gamesPlayed` values for each (44–49 games, mostly real injuries or the COVID-shortened 2019-20 season), not a bug.
+
+One known side effect: the separate "did the contract year hold up after signing" feature (`computePostSigningDeltas`) compares a contract's walk year to the player's *next* contract, which needs the player's full contract chain. Since only the verified contract(s) are stored now, that feature only produces a result for the few players in the sample who have two qualifying contracts recorded back-to-back (currently DeMar DeRozan and Khris Middleton) — it isn't broken, just has far less data to work with than before.
+
 ## Stats
 
 Per-36-minute averages are included alongside the raw per-game averages, to control for a player's minutes or role changing between seasons independent of a contract year.
