@@ -13,9 +13,9 @@ Everything below replaces that original design.
 
 ## How the sample is built
 
-**Start from the free agency class, not a hand-picked list.** The pool is built from players whose contract's final year falls in the 2020 through 2026 free agency classes (a contract's free agency class is the year after its final season ends — a deal that ended after the 2019-20 season puts that player in the 2020 class).
+**Start from the free agency class, not a hand-picked list.** The pool is built from players whose contract's final year falls in a given free agency class (a contract's free agency class is the year after its final season ends — a deal that ended after the 2019-20 season puts that player in the 2020 class), starting with the 2020 through 2026 classes.
 
-**Target sample size: 35+ players.** This window (seven free agency classes) was chosen to keep the sample from being too small (not enough to say anything real) or too large (no need to pull in every free agency class in NBA history). In practice, a large share of real candidates fail one of the rules below on close inspection, so reaching 35 verified players is taking several research passes — this is expected, not a sign the rules are too strict.
+**Target sample size: 35+ players. The free agency window expands backward, one year at a time, whenever a research pass can't turn up more qualifying players in the current window** — e.g. once the 2020-2026 window is thoroughly searched, the next pass adds the 2019 class, then 2018 if still short, and so on, rather than stopping at a fixed window. In practice, a large share of real candidates fail one of the rules below on close inspection, so reaching 35 verified players is taking several research passes — this is expected, not a sign the rules are too strict.
 
 **A contract qualifies if:**
 - It's 2 or more years long, **and at least 2 of those years were actually played**. A nominal "2-year" deal where the 2nd year was a player or team option that got declined after only 1 season leaves just 1 actually-played season — there's no prior season left within that same contract to build a baseline from, so it doesn't qualify no matter what the contract's label says. (Found this on two of Nicolas Batum's and one of Kevon Looney's claimed contracts — their real length was 1 played season, not 2.)
