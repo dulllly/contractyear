@@ -27,6 +27,12 @@ Everything below replaces that original design.
 
 **Every season used — the contract year and every baseline season it's compared against — needs 50 or more games played.** This keeps an injury-shortened or otherwise tiny-sample season from skewing either side of the comparison.
 
+## Building `contracts.py` / `contracts.js` from the research
+
+Once 35 verified entries were reached, converting the raw research data into the actual data files caught one more bug: in 21 of the 35 entries, the recorded `endYear` was the calendar year the final season *started* in, not the year it *concluded* in — one year too low, inconsistent with the convention `contracts.js` already used (and inconsistent with the deal lengths reported alongside them, e.g. a contract labeled "4yr" with an `endYear` that only spanned 3 years on paper). The independently-verified free-agency year for each entry was correct, so `endYear` was corrected to match it rather than the other way around — confirmed against several real, known contract lengths (DeMar DeRozan's 2016 extension, Chris Paul's 2018 Houston deal, Jerami Grant's 2020 Detroit deal) before trusting the fix across all 21.
+
+Also: only the verified qualifying contract(s) are stored per player, not a player's full contract history. The earlier "contract before" data collected during research isn't used by any of the math (the baseline only ever looks at seasons within the *same* contract as the walk year) and wasn't independently verified the way the qualifying contract was, so keeping it around risked shipping unverified dates for no actual benefit.
+
 ## Stats
 
 Per-36-minute averages are included alongside the raw per-game averages, to control for a player's minutes or role changing between seasons independent of a contract year.

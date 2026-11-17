@@ -1,212 +1,81 @@
 /**
- * Hardcoded contract history for 40 well-known NBA players, spanning the
- * early-2000s stars through the current generation.
+ * Contract history for the ContractYear analysis sample.
  *
- * There is no free, reliable API for historical NBA contract data, so this
- * dataset is hand-curated for the MVP. Dollar values are approximate
- * (rounded, pre-tax, and do not include incentives/options) and are meant to
- * be representative rather than exact. `espnId` matches the athlete id used
- * by ESPN's public stats endpoints (see `src/data/espnApi.js`) so contract
- * data here can be joined with live per-season stats fetched at runtime.
+ * Replaces the original 40 hand-picked notable players (see docs/decisions.md
+ * for the full writeup). This sample is instead built from real NBA free
+ * agency classes (2019-2026 so far), and every contract stored here was
+ * individually verified against Spotrac contract tables and transaction logs
+ * to be a genuine, completed contract year: 2+ seasons actually played (not
+ * just a nominal multi-year label), not the player's first NBA contract, not
+ * signed as an early extension in either direction, and not interrupted by a
+ * mid-season or between-seasons waiver/buyout.
  *
- * Team abbreviations match `TEAMS` in `src/data/teams.js`.
+ * Only the verified contract(s) are stored, not a player's full contract
+ * history - the baseline for a contract year only ever uses seasons from
+ * within that SAME contract, never an earlier deal, so earlier contracts add
+ * nothing to the analysis and risk shipping unverified dates.
+ *
+ * `espnId` matches the athlete id used by ESPN's public stats endpoints (see
+ * `src/data/espnApi.js`). `endYear` is the calendar year the final season of
+ * that contract concludes in, which is also the free-agency year used to find
+ * these players in the first place. Team abbreviations match `TEAMS` in
+ * `src/data/teams.js`.
  */
 export const CONTRACTS = [
   {
-    espnId: '1966',
-    name: 'LeBron James',
+    espnId: '3213',
+    name: 'Al Horford',
     contracts: [
-      { startYear: 2010, endYear: 2014, totalValue: 109000000, team: 'MIA' },
-      { startYear: 2014, endYear: 2018, totalValue: 128000000, team: 'CLE' },
-      { startYear: 2018, endYear: 2022, totalValue: 154000000, team: 'LAL' },
-      { startYear: 2022, endYear: 2024, totalValue: 97100000, team: 'LAL' },
+      { startYear: 2016, endYear: 2019, totalValue: 113000000, team: 'BOS' },
     ],
   },
   {
-    espnId: '110',
-    name: 'Kobe Bryant',
+    espnId: '3064482',
+    name: 'Bobby Portis',
     contracts: [
-      { startYear: 2004, endYear: 2011, totalValue: 136400000, team: 'LAL' },
-      { startYear: 2011, endYear: 2014, totalValue: 83500000, team: 'LAL' },
-      { startYear: 2014, endYear: 2016, totalValue: 48500000, team: 'LAL' },
+      { startYear: 2022, endYear: 2025, totalValue: 48578208, team: 'MIL' },
     ],
   },
   {
-    espnId: '215',
-    name: 'Tim Duncan',
+    espnId: '3593',
+    name: 'Bojan Bogdanovic',
     contracts: [
-      { startYear: 2007, endYear: 2012, totalValue: 90000000, team: 'SA' },
-      { startYear: 2012, endYear: 2016, totalValue: 30000000, team: 'SA' },
+      { startYear: 2017, endYear: 2019, totalValue: 21000000, team: 'IND' },
     ],
   },
   {
-    espnId: '261',
-    name: 'Kevin Garnett',
+    espnId: '3448',
+    name: 'Brook Lopez',
     contracts: [
-      { startYear: 2008, endYear: 2012, totalValue: 100000000, team: 'BOS' },
-      { startYear: 2012, endYear: 2015, totalValue: 34000000, team: 'BOS' },
-    ],
-  },
-  {
-    espnId: '609',
-    name: 'Dirk Nowitzki',
-    contracts: [
-      { startYear: 2010, endYear: 2014, totalValue: 80000000, team: 'DAL' },
-      { startYear: 2014, endYear: 2019, totalValue: 62000000, team: 'DAL' },
-    ],
-  },
-  {
-    espnId: '592',
-    name: 'Steve Nash',
-    contracts: [
-      { startYear: 2010, endYear: 2012, totalValue: 22000000, team: 'PHX' },
-      { startYear: 2012, endYear: 2015, totalValue: 27000000, team: 'LAL' },
-    ],
-  },
-  {
-    espnId: '614',
-    name: "Shaquille O'Neal",
-    contracts: [
-      { startYear: 2000, endYear: 2003, totalValue: 88700000, team: 'LAL' },
-      { startYear: 2003, endYear: 2006, totalValue: 60000000, team: 'LAL' },
-    ],
-  },
-  {
-    espnId: '366',
-    name: 'Allen Iverson',
-    contracts: [
-      { startYear: 2001, endYear: 2006, totalValue: 76900000, team: 'PHI' },
-    ],
-  },
-  {
-    espnId: '532',
-    name: 'Tracy McGrady',
-    contracts: [
-      { startYear: 2004, endYear: 2010, totalValue: 93000000, team: 'HOU' },
-    ],
-  },
-  {
-    espnId: '136',
-    name: 'Vince Carter',
-    contracts: [
-      { startYear: 2005, endYear: 2010, totalValue: 61800000, team: 'NJ' },
-      { startYear: 2011, endYear: 2014, totalValue: 12000000, team: 'DAL' },
-    ],
-  },
-  {
-    espnId: '3975',
-    name: 'Stephen Curry',
-    contracts: [
-      { startYear: 2012, endYear: 2017, totalValue: 44000000, team: 'GS' },
-      { startYear: 2017, endYear: 2021, totalValue: 201200000, team: 'GS' },
-      { startYear: 2021, endYear: 2026, totalValue: 215400000, team: 'GS' },
-    ],
-  },
-  {
-    espnId: '3202',
-    name: 'Kevin Durant',
-    contracts: [
-      { startYear: 2010, endYear: 2016, totalValue: 86000000, team: 'OKC' },
-      { startYear: 2016, endYear: 2019, totalValue: 54300000, team: 'GS' },
-      { startYear: 2019, endYear: 2023, totalValue: 164000000, team: 'BKN' },
-    ],
-  },
-  {
-    espnId: '3992',
-    name: 'James Harden',
-    contracts: [
-      { startYear: 2012, endYear: 2017, totalValue: 80000000, team: 'HOU' },
-      { startYear: 2017, endYear: 2023, totalValue: 228000000, team: 'HOU' },
-    ],
-  },
-  {
-    espnId: '3468',
-    name: 'Russell Westbrook',
-    contracts: [
-      { startYear: 2013, endYear: 2017, totalValue: 85000000, team: 'OKC' },
-      { startYear: 2017, endYear: 2023, totalValue: 205600000, team: 'OKC' },
+      { startYear: 2023, endYear: 2025, totalValue: 48000000, team: 'MIL' },
     ],
   },
   {
     espnId: '2779',
     name: 'Chris Paul',
     contracts: [
-      { startYear: 2013, endYear: 2017, totalValue: 107000000, team: 'LAC' },
-      { startYear: 2017, endYear: 2021, totalValue: 159700000, team: 'HOU' },
+      { startYear: 2018, endYear: 2022, totalValue: 159730592, team: 'HOU' },
     ],
   },
   {
-    espnId: '6450',
-    name: 'Kawhi Leonard',
+    espnId: '6446',
+    name: 'Cory Joseph',
     contracts: [
-      { startYear: 2015, endYear: 2019, totalValue: 94300000, team: 'SA' },
-      { startYear: 2019, endYear: 2021, totalValue: 32700000, team: 'TOR' },
-      { startYear: 2021, endYear: 2026, totalValue: 176300000, team: 'LAC' },
+      { startYear: 2015, endYear: 2019, totalValue: 29890000, team: 'TOR' },
     ],
   },
   {
-    espnId: '3032977',
-    name: 'Giannis Antetokounmpo',
+    espnId: '3428',
+    name: 'Danilo Gallinari',
     contracts: [
-      { startYear: 2016, endYear: 2021, totalValue: 100500000, team: 'MIL' },
-      { startYear: 2021, endYear: 2026, totalValue: 228200000, team: 'MIL' },
+      { startYear: 2017, endYear: 2020, totalValue: 64762737, team: 'LAC' },
     ],
   },
   {
-    espnId: '6606',
-    name: 'Damian Lillard',
+    espnId: '3988',
+    name: 'Danny Green',
     contracts: [
-      { startYear: 2015, endYear: 2021, totalValue: 139900000, team: 'POR' },
-      { startYear: 2021, endYear: 2026, totalValue: 176300000, team: 'POR' },
-    ],
-  },
-  {
-    espnId: '6442',
-    name: 'Kyrie Irving',
-    contracts: [
-      { startYear: 2014, endYear: 2019, totalValue: 94800000, team: 'CLE' },
-      { startYear: 2019, endYear: 2023, totalValue: 136500000, team: 'BKN' },
-    ],
-  },
-  {
-    espnId: '6583',
-    name: 'Anthony Davis',
-    contracts: [
-      { startYear: 2015, endYear: 2020, totalValue: 145000000, team: 'NO' },
-      { startYear: 2020, endYear: 2024, totalValue: 190800000, team: 'LAL' },
-    ],
-  },
-  {
-    espnId: '6475',
-    name: 'Klay Thompson',
-    contracts: [
-      { startYear: 2014, endYear: 2019, totalValue: 69300000, team: 'GS' },
-      { startYear: 2019, endYear: 2024, totalValue: 190000000, team: 'GS' },
-    ],
-  },
-  {
-    espnId: '6589',
-    name: 'Draymond Green',
-    contracts: [
-      { startYear: 2015, endYear: 2019, totalValue: 82000000, team: 'GS' },
-      { startYear: 2019, endYear: 2023, totalValue: 99700000, team: 'GS' },
-    ],
-  },
-  {
-    espnId: '4251',
-    name: 'Paul George',
-    contracts: [
-      { startYear: 2014, endYear: 2018, totalValue: 91500000, team: 'IND' },
-      { startYear: 2018, endYear: 2019, totalValue: 20500000, team: 'OKC' },
-      { startYear: 2019, endYear: 2024, totalValue: 190000000, team: 'LAC' },
-    ],
-  },
-  {
-    espnId: '6430',
-    name: 'Jimmy Butler',
-    contracts: [
-      { startYear: 2015, endYear: 2019, totalValue: 92300000, team: 'CHI' },
-      { startYear: 2019, endYear: 2023, totalValue: 141300000, team: 'MIA' },
+      { startYear: 2019, endYear: 2021, totalValue: 30000000, team: 'PHI' },
     ],
   },
   {
@@ -214,130 +83,176 @@ export const CONTRACTS = [
     name: 'DeMar DeRozan',
     contracts: [
       { startYear: 2016, endYear: 2021, totalValue: 139000000, team: 'TOR' },
-      { startYear: 2021, endYear: 2022, totalValue: 27000000, team: 'CHI' },
+      { startYear: 2021, endYear: 2024, totalValue: 81900000, team: 'CHI' },
     ],
   },
   {
-    espnId: '3213',
-    name: 'Al Horford',
+    espnId: '3032979',
+    name: 'Dennis Schroder',
     contracts: [
-      { startYear: 2012, endYear: 2016, totalValue: 48000000, team: 'ATL' },
-      { startYear: 2016, endYear: 2020, totalValue: 113000000, team: 'BOS' },
+      { startYear: 2023, endYear: 2025, totalValue: 25430250, team: 'TOR' },
+    ],
+  },
+  {
+    espnId: '3936099',
+    name: 'Derrick Jones Jr.',
+    contracts: [
+      { startYear: 2020, endYear: 2022, totalValue: 18978900, team: 'POR' },
+    ],
+  },
+  {
+    espnId: '6589',
+    name: 'Draymond Green',
+    contracts: [
+      { startYear: 2023, endYear: 2026, totalValue: 100000000, team: 'GS' },
+    ],
+  },
+  {
+    espnId: '6588',
+    name: 'Evan Fournier',
+    contracts: [
+      { startYear: 2016, endYear: 2021, totalValue: 85000000, team: 'ORL' },
+    ],
+  },
+  {
+    espnId: '2990969',
+    name: 'Georges Niang',
+    contracts: [
+      { startYear: 2021, endYear: 2023, totalValue: 6765000, team: 'PHI' },
     ],
   },
   {
     espnId: '6578',
     name: 'Harrison Barnes',
     contracts: [
-      { startYear: 2012, endYear: 2016, totalValue: 9200000, team: 'GS' },
-      { startYear: 2016, endYear: 2020, totalValue: 94000000, team: 'DAL' },
+      { startYear: 2016, endYear: 2019, totalValue: 94400000, team: 'DAL' },
+    ],
+  },
+  {
+    espnId: '4262',
+    name: 'Hassan Whiteside',
+    contracts: [
+      { startYear: 2016, endYear: 2020, totalValue: 98419538, team: 'MIA' },
+    ],
+  },
+  {
+    espnId: '4222252',
+    name: 'Isaiah Hartenstein',
+    contracts: [
+      { startYear: 2022, endYear: 2024, totalValue: 16000000, team: 'NY' },
+    ],
+  },
+  {
+    espnId: '2991070',
+    name: 'Jerami Grant',
+    contracts: [
+      { startYear: 2020, endYear: 2023, totalValue: 60007500, team: 'DEN' },
+    ],
+  },
+  {
+    espnId: '3102530',
+    name: 'Jusuf Nurkic',
+    contracts: [
+      { startYear: 2018, endYear: 2022, totalValue: 48000000, team: 'POR' },
+    ],
+  },
+  {
+    espnId: '2489663',
+    name: 'Kelly Olynyk',
+    contracts: [
+      { startYear: 2017, endYear: 2021, totalValue: 50000000, team: 'MIA' },
+    ],
+  },
+  {
+    espnId: '6609',
+    name: 'Khris Middleton',
+    contracts: [
+      { startYear: 2019, endYear: 2023, totalValue: 177500000, team: 'MIL' },
+      { startYear: 2023, endYear: 2026, totalValue: 93000000, team: 'MIL' },
+    ],
+  },
+  {
+    espnId: '6475',
+    name: 'Klay Thompson',
+    contracts: [
+      { startYear: 2019, endYear: 2024, totalValue: 189903600, team: 'GS' },
+    ],
+  },
+  {
+    espnId: '2993874',
+    name: 'Kyle Anderson',
+    contracts: [
+      { startYear: 2018, endYear: 2022, totalValue: 37156300, team: 'MEM' },
+    ],
+  },
+  {
+    espnId: '4066262',
+    name: 'Malik Monk',
+    contracts: [
+      { startYear: 2022, endYear: 2024, totalValue: 19418049, team: 'SAC' },
+    ],
+  },
+  {
+    espnId: '3206',
+    name: 'Marc Gasol',
+    contracts: [
+      { startYear: 2015, endYear: 2020, totalValue: 113211750, team: 'MEM' },
+    ],
+  },
+  {
+    espnId: '3195',
+    name: 'Mike Conley',
+    contracts: [
+      { startYear: 2016, endYear: 2021, totalValue: 152605578, team: 'UTAH' },
     ],
   },
   {
     espnId: '2594922',
     name: 'Otto Porter Jr.',
     contracts: [
-      { startYear: 2013, endYear: 2017, totalValue: 9300000, team: 'WSH' },
-      { startYear: 2017, endYear: 2021, totalValue: 106500000, team: 'WSH' },
+      { startYear: 2017, endYear: 2021, totalValue: 106524975, team: 'WSH' },
     ],
   },
   {
-    espnId: '3112335',
-    name: 'Nikola Jokic',
+    espnId: '3964',
+    name: 'Patrick Beverley',
     contracts: [
-      { startYear: 2015, endYear: 2018, totalValue: 4700000, team: 'DEN' },
-      { startYear: 2018, endYear: 2023, totalValue: 148000000, team: 'DEN' },
-      { startYear: 2023, endYear: 2028, totalValue: 264600000, team: 'DEN' },
+      { startYear: 2015, endYear: 2019, totalValue: 23027026, team: 'HOU' },
     ],
   },
   {
-    espnId: '3059318',
-    name: 'Joel Embiid',
+    espnId: '4004',
+    name: 'Patty Mills',
     contracts: [
-      { startYear: 2017, endYear: 2021, totalValue: 148000000, team: 'PHI' },
-      { startYear: 2021, endYear: 2027, totalValue: 196000000, team: 'PHI' },
+      { startYear: 2017, endYear: 2021, totalValue: 48000000, team: 'SA' },
     ],
   },
   {
-    espnId: '3945274',
-    name: 'Luka Doncic',
+    espnId: '3015',
+    name: 'Paul Millsap',
     contracts: [
-      { startYear: 2018, endYear: 2022, totalValue: 27300000, team: 'DAL' },
-      { startYear: 2022, endYear: 2027, totalValue: 215600000, team: 'DAL' },
+      { startYear: 2017, endYear: 2020, totalValue: 90000000, team: 'DEN' },
     ],
   },
   {
-    espnId: '4277905',
-    name: 'Trae Young',
+    espnId: '3005',
+    name: 'Rudy Gay',
     contracts: [
-      { startYear: 2018, endYear: 2022, totalValue: 16400000, team: 'ATL' },
-      { startYear: 2022, endYear: 2027, totalValue: 207000000, team: 'ATL' },
+      { startYear: 2019, endYear: 2021, totalValue: 32000000, team: 'SA' },
     ],
   },
   {
-    espnId: '3136193',
-    name: 'Devin Booker',
+    espnId: '2326307',
+    name: 'Seth Curry',
     contracts: [
-      { startYear: 2016, endYear: 2019, totalValue: 21100000, team: 'PHX' },
-      { startYear: 2019, endYear: 2024, totalValue: 158300000, team: 'PHX' },
+      { startYear: 2019, endYear: 2023, totalValue: 32000000, team: 'DAL' },
     ],
   },
   {
-    espnId: '4065648',
-    name: 'Jayson Tatum',
+    espnId: '3244',
+    name: 'Thaddeus Young',
     contracts: [
-      { startYear: 2017, endYear: 2021, totalValue: 32500000, team: 'BOS' },
-      { startYear: 2021, endYear: 2026, totalValue: 195600000, team: 'BOS' },
-    ],
-  },
-  {
-    espnId: '3908809',
-    name: 'Donovan Mitchell',
-    contracts: [
-      { startYear: 2017, endYear: 2021, totalValue: 24300000, team: 'UTAH' },
-      { startYear: 2021, endYear: 2025, totalValue: 163000000, team: 'CLE' },
-    ],
-  },
-  {
-    espnId: '4066261',
-    name: 'Bam Adebayo',
-    contracts: [
-      { startYear: 2018, endYear: 2021, totalValue: 7300000, team: 'MIA' },
-      { startYear: 2021, endYear: 2026, totalValue: 163300000, team: 'MIA' },
-    ],
-  },
-  {
-    espnId: '4395628',
-    name: 'Zion Williamson',
-    contracts: [
-      { startYear: 2019, endYear: 2023, totalValue: 44200000, team: 'NO' },
-      { startYear: 2023, endYear: 2028, totalValue: 193000000, team: 'NO' },
-    ],
-  },
-  {
-    espnId: '4279888',
-    name: 'Ja Morant',
-    contracts: [
-      { startYear: 2019, endYear: 2023, totalValue: 39600000, team: 'MEM' },
-      { startYear: 2023, endYear: 2028, totalValue: 193000000, team: 'MEM' },
-    ],
-  },
-  {
-    espnId: '3136195',
-    name: 'Karl-Anthony Towns',
-    contracts: [
-      { startYear: 2015, endYear: 2019, totalValue: 22700000, team: 'MIN' },
-      { startYear: 2019, endYear: 2024, totalValue: 158000000, team: 'MIN' },
-    ],
-  },
-  {
-    espnId: '3032976',
-    name: 'Rudy Gobert',
-    contracts: [
-      { startYear: 2016, endYear: 2020, totalValue: 102000000, team: 'UTAH' },
-      { startYear: 2020, endYear: 2025, totalValue: 205000000, team: 'UTAH' },
+      { startYear: 2015, endYear: 2019, totalValue: 54000000, team: 'BKN' },
     ],
   },
 ];
-
-export default CONTRACTS;
