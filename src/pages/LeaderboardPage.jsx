@@ -24,6 +24,7 @@ const COLUMNS = [
   { key: 'name', label: 'Player' },
   { key: 'contractYears', label: 'Contract Year(s)' },
   { key: 'pointsDelta', label: 'Points Δ' },
+  { key: 'pointsPer36Delta', label: 'Points Δ (per-36)' },
   { key: 'tsDelta', label: 'TS% Δ' },
 ];
 
@@ -70,6 +71,7 @@ async function buildPlayerRows() {
       name: player.name,
       contractYears: contractYearDeltas.map((d) => d.year).sort((a, b) => a - b),
       pointsDelta: mean(contractYearDeltas.map((d) => d.pointsDelta)),
+      pointsPer36Delta: mean(contractYearDeltas.map((d) => d.pointsPer36Delta)),
       tsDelta: mean(contractYearDeltas.map((d) => d.tsDelta)),
     });
   }
@@ -179,8 +181,9 @@ function LeaderboardPage() {
         seasons) to see whether the effect shows up in the numbers.
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
         <MetricCard label="Avg Points Delta" value={summary.avgPointsDelta} />
+        <MetricCard label="Avg Points Delta (per-36)" value={summary.avgPointsPer36Delta} />
         <MetricCard label="Avg Rebounds Delta" value={summary.avgReboundsDelta} />
         <MetricCard label="Avg Assists Delta" value={summary.avgAssistsDelta} />
         <MetricCard label="Avg TS% Delta" value={summary.avgTsDelta} suffix="%" />
@@ -220,6 +223,9 @@ function LeaderboardPage() {
                   <td className="px-4 py-3 text-gray-500">{row.contractYears.join(', ')}</td>
                   <td className="px-4 py-3">
                     <DeltaText value={row.pointsDelta} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <DeltaText value={row.pointsPer36Delta} />
                   </td>
                   <td className="px-4 py-3">
                     <DeltaText value={row.tsDelta} suffix="%" />

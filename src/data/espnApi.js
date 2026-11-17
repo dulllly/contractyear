@@ -80,6 +80,7 @@ export async function fetchPlayerStats(athleteId) {
         season: entry.season?.displayName ?? '',
         year: entry.season?.year ?? null,
         gamesPlayed: toNumber(stats.gamesPlayed),
+        minutes: toNumber(stats.avgMinutes),
         points,
         rebounds: toNumber(stats.avgRebounds),
         assists: toNumber(stats.avgAssists),

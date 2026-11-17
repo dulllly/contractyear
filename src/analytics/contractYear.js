@@ -65,6 +65,45 @@ export function computeCareerBaseline(seasons) {
 }
 
 const MIN_GAMES_PLAYED = 50;
+const PER_36_MINUTES = 36;
+
+/**
+ * Converts a season's per-game stats to per-36-minutes rates, so a change in
+ * a player's minutes or role between seasons doesn't get mistaken for a real
+ * change in their production (see docs/decisions.md). Returns 0 for a season
+ * with no recorded minutes rather than dividing by zero.
+ *
+ * @param {{minutes: number, points: number, rebounds: number, assists: number}} season
+ * @returns {{pointsPer36: number, reboundsPer36: number, assistsPer36: number}}
+ */
+function toPer36(season) {
+  const minutes = season.minutes ?? 0;
+  if (!minutes) return { pointsPer36: 0, reboundsPer36: 0, assistsPer36: 0 };
+
+  const scale = PER_36_MINUTES / minutes;
+  return {
+    pointsPer36: season.points * scale,
+    reboundsPer36: season.rebounds * scale,
+    assistsPer36: season.assists * scale,
+  };
+}
+
+/**
+ * Averages per-36 rates (see `toPer36`) across a list of seasons, the same
+ * way `computeCareerBaseline` averages per-game stats.
+ *
+ * @param {Array<{minutes: number, points: number, rebounds: number, assists: number}>} seasons
+ * @returns {{avgPointsPer36: number, avgReboundsPer36: number, avgAssistsPer36: number}}
+ */
+function computePer36Baseline(seasons) {
+  const list = seasons ?? [];
+  const per36List = list.map(toPer36);
+  return {
+    avgPointsPer36: mean(per36List.map((s) => s.pointsPer36)),
+    avgReboundsPer36: mean(per36List.map((s) => s.reboundsPer36)),
+    avgAssistsPer36: mean(per36List.map((s) => s.assistsPer36)),
+  };
+}
 
 /**
  * Compares seasons against a bias-corrected baseline, per docs/decisions.md:
@@ -77,12 +116,16 @@ const MIN_GAMES_PLAYED = 50;
  * `MIN_GAMES_PLAYED` games, or if it's the first actually-played season of
  * its contract (no prior season exists yet to build a baseline from).
  *
- * @param {Array<{year: number, points: number, rebounds: number, assists: number, trueShootingPct: number, gamesPlayed: number}>} seasons
+ * Per-game and per-36-minute deltas are both included: per-game is the
+ * headline number, per-36 controls for a player's minutes changing between
+ * seasons independent of a contract year.
+ *
+ * @param {Array<{year: number, points: number, rebounds: number, assists: number, trueShootingPct: number, gamesPlayed: number, minutes: number}>} seasons
  *   - The player's season-by-season stat history (already collapsed to one
  *   row per year by the caller).
  * @param {string} espnId - The player's ESPN athlete id, used to look up
  *   contracts from `src/data/contracts.js`.
- * @returns {Array<{year: number, team: string|null, pointsDelta: number, reboundsDelta: number, assistsDelta: number, tsDelta: number, isContractYear: boolean}>}
+ * @returns {Array<{year: number, team: string|null, pointsDelta: number, reboundsDelta: number, assistsDelta: number, tsDelta: number, pointsPer36Delta: number, reboundsPer36Delta: number, assistsPer36Delta: number, isContractYear: boolean}>}
  *   One entry per season that has a valid bias-corrected baseline, with each
  *   stat delta expressed as `season stat - baseline stat`, and
  *   `isContractYear` true only for the season that is the contract's final,
@@ -104,6 +147,8 @@ export function computeContractYearDelta(seasons, espnId) {
       const priorSeasons = contractSeasons.slice(0, i);
       const season = contractSeasons[i];
       const baseline = computeCareerBaseline(priorSeasons);
+      const per36Baseline = computePer36Baseline(priorSeasons);
+      const seasonPer36 = toPer36(season);
 
       results.push({
         year: season.year,
@@ -112,6 +157,9 @@ export function computeContractYearDelta(seasons, espnId) {
         reboundsDelta: season.rebounds - baseline.avgRebounds,
         assistsDelta: season.assists - baseline.avgAssists,
         tsDelta: season.trueShootingPct - baseline.avgTrueShootingPct,
+        pointsPer36Delta: seasonPer36.pointsPer36 - per36Baseline.avgPointsPer36,
+        reboundsPer36Delta: seasonPer36.reboundsPer36 - per36Baseline.avgReboundsPer36,
+        assistsPer36Delta: seasonPer36.assistsPer36 - per36Baseline.avgAssistsPer36,
         isContractYear: season.year === contract.endYear,
       });
     }
@@ -127,7 +175,7 @@ export function computeContractYearDelta(seasons, espnId) {
  * contract-year seasons found. This performs network requests (via
  * `fetchPlayerStats`) and should be awaited.
  *
- * @returns {Promise<{avgPointsDelta: number, avgReboundsDelta: number, avgAssistsDelta: number, avgTsDelta: number, playerCount: number, sampleSize: number}>}
+ * @returns {Promise<{avgPointsDelta: number, avgReboundsDelta: number, avgAssistsDelta: number, avgTsDelta: number, avgPointsPer36Delta: number, playerCount: number, sampleSize: number}>}
  *   League-wide average deltas for contract-year seasons, the number of
  *   players who contributed at least one contract-year season, and the
  *   total number of contract-year seasons sampled.
@@ -152,6 +200,7 @@ export async function computeLeagueWideEffect() {
     avgReboundsDelta: mean(contractYearDeltas.map((d) => d.reboundsDelta)),
     avgAssistsDelta: mean(contractYearDeltas.map((d) => d.assistsDelta)),
     avgTsDelta: mean(contractYearDeltas.map((d) => d.tsDelta)),
+    avgPointsPer36Delta: mean(contractYearDeltas.map((d) => d.pointsPer36Delta)),
     playerCount: contributingPlayerIds.size,
     sampleSize: contractYearDeltas.length,
   };
