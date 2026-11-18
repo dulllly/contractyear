@@ -10,7 +10,7 @@
  */
 import { CONTRACTS } from '../data/contracts.js';
 import { fetchPlayerStats } from '../data/espnApi.js';
-import { mean } from './statistics.js';
+import { mean, stdDev, zScore, meanChangeSignificance } from './statistics.js';
 
 function findPlayer(espnId) {
   return CONTRACTS.find((player) => player.espnId === espnId);
@@ -175,13 +175,28 @@ export function computeContractYearDelta(seasons, espnId) {
  * contract-year seasons found. This performs network requests (via
  * `fetchPlayerStats`) and should be awaited.
  *
- * @returns {Promise<{avgPointsDelta: number, avgReboundsDelta: number, avgAssistsDelta: number, avgTsDelta: number, avgPointsPer36Delta: number, playerCount: number, sampleSize: number}>}
+ * Besides the average deltas, this answers two of the three questions in
+ * docs/decisions.md's "Three questions, three separate methods":
+ * - "Do players score more on average?" -> `pointsCILower`/`pointsCIUpper`
+ *   (a 95% confidence interval) and `pointsPValue`, from
+ *   `meanChangeSignificance` on just the contract-year seasons.
+ * - "Are contract years unusual for that player?" -> `avgPointsZScore`,
+ *   the average z-score of each contract-year season's point change
+ *   against the spread of *every* season-to-season change found across
+ *   the whole sample (contract years and non-contract years alike) - a
+ *   population-level spread, not each player's own, so a player with only
+ *   one prior season still gets a valid z-score.
+ * (The third question, the point-biserial correlation between contract-year
+ * status and scoring change, is answered in `CorrelationPage.jsx`.)
+ *
+ * @returns {Promise<{avgPointsDelta: number, avgReboundsDelta: number, avgAssistsDelta: number, avgTsDelta: number, avgPointsPer36Delta: number, pointsCILower: number, pointsCIUpper: number, pointsPValue: number, avgPointsZScore: number, playerCount: number, sampleSize: number}>}
  *   League-wide average deltas for contract-year seasons, the number of
  *   players who contributed at least one contract-year season, and the
  *   total number of contract-year seasons sampled.
  */
 export async function computeLeagueWideEffect() {
   const contractYearDeltas = [];
+  const everySeasonToSeasonChange = [];
   const contributingPlayerIds = new Set();
 
   for (const player of CONTRACTS) {
@@ -193,7 +208,12 @@ export async function computeLeagueWideEffect() {
       contributingPlayerIds.add(player.espnId);
     }
     contractYearDeltas.push(...playerContractYears);
+    everySeasonToSeasonChange.push(...deltas.map((d) => d.pointsDelta));
   }
+
+  const pointsSignificance = meanChangeSignificance(contractYearDeltas.map((d) => d.pointsDelta));
+  const populationMean = mean(everySeasonToSeasonChange);
+  const populationStdDev = stdDev(everySeasonToSeasonChange);
 
   return {
     avgPointsDelta: mean(contractYearDeltas.map((d) => d.pointsDelta)),
@@ -201,6 +221,12 @@ export async function computeLeagueWideEffect() {
     avgAssistsDelta: mean(contractYearDeltas.map((d) => d.assistsDelta)),
     avgTsDelta: mean(contractYearDeltas.map((d) => d.tsDelta)),
     avgPointsPer36Delta: mean(contractYearDeltas.map((d) => d.pointsPer36Delta)),
+    pointsCILower: pointsSignificance.lower,
+    pointsCIUpper: pointsSignificance.upper,
+    pointsPValue: pointsSignificance.pValue,
+    avgPointsZScore: mean(
+      contractYearDeltas.map((d) => zScore(d.pointsDelta, populationMean, populationStdDev))
+    ),
     playerCount: contributingPlayerIds.size,
     sampleSize: contractYearDeltas.length,
   };

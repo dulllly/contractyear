@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CONTRACTS } from '../data/contracts';
 import { fetchPlayerStats } from '../data/espnApi';
 import { computeContractYearDelta, computeLeagueWideEffect } from '../analytics/contractYear';
-import { mean } from '../analytics/statistics';
+import { mean, stdDev, zScore } from '../analytics/statistics';
 
 // ESPN returns one row per team stint for seasons split by a mid-season
 // trade, plus a combined row for the full season - all sharing the same
@@ -25,6 +25,7 @@ const COLUMNS = [
   { key: 'contractYears', label: 'Contract Year(s)' },
   { key: 'pointsDelta', label: 'Points Δ' },
   { key: 'pointsPer36Delta', label: 'Points Δ (per-36)' },
+  { key: 'pointsZScore', label: 'Points Z-Score' },
   { key: 'tsDelta', label: 'TS% Δ' },
 ];
 
@@ -57,7 +58,8 @@ function MetricCard({ label, value, suffix = '' }) {
 }
 
 async function buildPlayerRows() {
-  const rows = [];
+  const playerData = [];
+  const everySeasonToSeasonChange = [];
 
   for (const player of CONTRACTS) {
     const seasons = await fetchPlayerStats(player.espnId);
@@ -66,17 +68,28 @@ async function buildPlayerRows() {
 
     if (contractYearDeltas.length === 0) continue;
 
-    rows.push({
-      espnId: player.espnId,
-      name: player.name,
-      contractYears: contractYearDeltas.map((d) => d.year).sort((a, b) => a - b),
-      pointsDelta: mean(contractYearDeltas.map((d) => d.pointsDelta)),
-      pointsPer36Delta: mean(contractYearDeltas.map((d) => d.pointsPer36Delta)),
-      tsDelta: mean(contractYearDeltas.map((d) => d.tsDelta)),
-    });
+    playerData.push({ player, contractYearDeltas });
+    everySeasonToSeasonChange.push(...deltas.map((d) => d.pointsDelta));
   }
 
-  return rows;
+  // The z-score per contract year is measured against the spread of *every*
+  // season-to-season change found across the whole sample (contract years
+  // and non-contract years alike, from every player above) rather than each
+  // player's own spread - see docs/decisions.md.
+  const populationMean = mean(everySeasonToSeasonChange);
+  const populationStdDev = stdDev(everySeasonToSeasonChange);
+
+  return playerData.map(({ player, contractYearDeltas }) => ({
+    espnId: player.espnId,
+    name: player.name,
+    contractYears: contractYearDeltas.map((d) => d.year).sort((a, b) => a - b),
+    pointsDelta: mean(contractYearDeltas.map((d) => d.pointsDelta)),
+    pointsPer36Delta: mean(contractYearDeltas.map((d) => d.pointsPer36Delta)),
+    pointsZScore: mean(
+      contractYearDeltas.map((d) => zScore(d.pointsDelta, populationMean, populationStdDev))
+    ),
+    tsDelta: mean(contractYearDeltas.map((d) => d.tsDelta)),
+  }));
 }
 
 function LeaderboardPage() {
@@ -189,6 +202,25 @@ function LeaderboardPage() {
         <MetricCard label="Avg TS% Delta" value={summary.avgTsDelta} suffix="%" />
       </div>
 
+      <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+          Is the average points change real, or could it be noise?
+        </p>
+        <p className="mt-1 text-sm text-gray-700">
+          95% confidence interval: <span className="font-semibold">
+            {formatSigned(summary.pointsCILower)} to {formatSigned(summary.pointsCIUpper)}
+          </span>{' '}
+          &middot; p-value: <span className="font-semibold">{summary.pointsPValue.toFixed(3)}</span>
+          {summary.pointsPValue >= 0.05 && (
+            <span className="text-gray-400"> (not statistically significant at the 0.05 level)</span>
+          )}
+        </p>
+        <p className="mt-2 text-xs text-gray-400">
+          Avg points z-score (vs. the spread of every season-to-season change in the sample):{' '}
+          <span className="font-semibold text-gray-600">{summary.avgPointsZScore.toFixed(2)}</span>
+        </p>
+      </div>
+
       <div className="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead>
@@ -226,6 +258,9 @@ function LeaderboardPage() {
                   </td>
                   <td className="px-4 py-3">
                     <DeltaText value={row.pointsPer36Delta} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <DeltaText value={row.pointsZScore} digits={2} />
                   </td>
                   <td className="px-4 py-3">
                     <DeltaText value={row.tsDelta} suffix="%" />
