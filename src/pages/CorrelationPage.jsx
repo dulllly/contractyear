@@ -12,7 +12,7 @@ import {
 import { CONTRACTS } from '../data/contracts';
 import { fetchPlayerStats } from '../data/espnApi';
 import { computeContractYearDelta } from '../analytics/contractYear';
-import { pearsonCorrelation } from '../analytics/statistics';
+import { mean, pointBiserialCorrelation } from '../analytics/statistics';
 
 const CONTRACT_YEAR_COLOR = '#1d428a';
 const OTHER_YEAR_COLOR = '#9ca3af';
@@ -153,10 +153,15 @@ function CorrelationPage() {
   const contractYearPoints = points.filter((p) => p.isContractYear);
   const otherPoints = points.filter((p) => !p.isContractYear);
 
-  const r = pearsonCorrelation(
+  // r on its own says how strong the link is, not how many points it's
+  // worth, so it's always reported next to the actual point difference
+  // between the two groups - see docs/decisions.md.
+  const r = pointBiserialCorrelation(
     points.map((p) => (p.isContractYear ? 1 : 0)),
     points.map((p) => p.pointsDelta)
   );
+  const rawPointDifference =
+    mean(contractYearPoints.map((p) => p.pointsDelta)) - mean(otherPoints.map((p) => p.pointsDelta));
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -202,6 +207,14 @@ function CorrelationPage() {
         </p>
         <p className="mt-2 text-lg font-semibold text-gray-900">r = {r.toFixed(3)}</p>
         <p className="mt-1 text-sm text-gray-600">{interpretCorrelation(r)}</p>
+        <p className="mt-2 text-xs text-gray-400">
+          Raw difference: contract years average{' '}
+          <span className="font-semibold text-gray-600">
+            {rawPointDifference >= 0 ? '+' : ''}
+            {rawPointDifference.toFixed(1)} points
+          </span>{' '}
+          vs. baseline compared to other seasons.
+        </p>
       </div>
     </div>
   );
