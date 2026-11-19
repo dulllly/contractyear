@@ -35,8 +35,8 @@ PATTERN = '.*[.]json'
 FILE_FORMAT = RAW.JSON_OBJECT_FORMAT
 ON_ERROR = 'ABORT_STATEMENT';
 
--- The contracts snapshot is one JSON array of 40 players -> STRIP_OUTER_ARRAY
--- splits it into 40 rows, one per player.
+-- The contracts snapshot is one JSON array (one entry per player in
+-- contracts.py) -> STRIP_OUTER_ARRAY splits it into one row per player.
 COPY INTO RAW.CONTRACTS (file_name, raw_json)
 FROM (
     SELECT METADATA$FILENAME, $1
