@@ -20,6 +20,15 @@
 --      player with only one prior season still gets a valid z-score.
 
 -- --- CLEAN.CONTRACTS: one row per contract, not per player ---
+-- ingest.py is an append-only audit trail (it never deletes a prior
+-- snapshot), so RAW.CONTRACTS can hold more than one contracts_*.json
+-- batch - e.g. an older sample from before a roster rebuild, sitting next
+-- to the current one. file_name's timestamp suffix sorts correctly as a
+-- string, so MAX(file_name) is always the most recently fetched snapshot;
+-- restricting to just that file means only the CURRENT roster ever reaches
+-- CLEAN.CONTRACTS, and any player not in it is automatically excluded from
+-- every table that joins to this one, however stale data about them (e.g.
+-- old PLAYER_STATS rows) might still be sitting in RAW/CLEAN.SEASONS.
 CREATE OR REPLACE TABLE CLEAN.CONTRACTS AS
 SELECT
     r.raw_json:espnId::STRING AS espn_id,
@@ -34,7 +43,8 @@ SELECT
         ORDER BY ct.value:startYear::INT
     ) AS contract_seq
 FROM RAW.CONTRACTS r,
-     LATERAL FLATTEN(INPUT => r.raw_json:contracts) ct;
+     LATERAL FLATTEN(INPUT => r.raw_json:contracts) ct
+WHERE r.file_name = (SELECT MAX(file_name) FROM RAW.CONTRACTS);
 
 -- --- CLEAN.SEASONS: one row per player per season ---
 -- ESPN's response has no athlete id in the JSON body itself, so it's
