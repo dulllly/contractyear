@@ -6,4 +6,5 @@ dist
 data/raw/
 pipeline/.venv
 pipeline/research/
+__pycache__/
 .vscode/
